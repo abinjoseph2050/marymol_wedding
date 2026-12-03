@@ -84,7 +84,7 @@ export default function App() {
   const openInvitation = () => {
     if (opening) return;
     setOpening(true);
-    window.setTimeout(() => setEntered(true), 1050);
+    window.setTimeout(() => setEntered(true), 1320);
   };
 
   const celebrateTouch = (event) => {
@@ -117,7 +117,7 @@ export default function App() {
   };
 
   return <>
-    {!entered && <div className={`intro ${opening ? 'intro-open' : ''}`}><div className="intro-glow"/><div className="intro-inner"><span className="eyebrow">A joyful family invitation</span><button className="envelope" onClick={openInvitation} aria-label="Open the invitation"><span className="envelope-paper"><small>TOGETHER WITH THEIR FAMILIES</small><b>{w.groom}<i>&</i>{w.bride}</b><small>INVITE YOU TO THEIR WEDDING</small></span><span className="envelope-flap"/><span className="envelope-seal">L <i>&</i> M</span></button><button className="open-button" onClick={openInvitation}>Open invitation <ArrowDown size={16}/></button><p className="intro-note">With love, in the grace of God</p><button className="skip-button" onClick={() => setEntered(true)}>Skip</button></div></div>}
+    {!entered && <div className={`intro ${opening ? 'intro-open' : ''}`}><div className="intro-glow"/><div className="intro-inner"><span className="eyebrow">A joyful family invitation</span><button className="envelope" onClick={openInvitation} onPointerDown={celebrateTouch} aria-label="Touch the wax seal to open the invitation"><span className="envelope-paper"><small>TOGETHER WITH THEIR FAMILIES</small><b>{w.groom}<i>&</i>{w.bride}</b><small>INVITE YOU TO THEIR WEDDING</small><small>29 DECEMBER 2026 · 3:00 PM</small></span><span className="envelope-flap"/><span className="envelope-front"/><span className="envelope-seal">L <i>&</i> M</span></button><button className="open-button" onClick={openInvitation}>Open invitation <ArrowDown size={16}/></button><p className="intro-note">With love, in the grace of God</p><button className="skip-button" onClick={() => setEntered(true)}>Skip</button></div></div>}
     <FallingLeaves />
     <main onPointerDown={celebrateTouch}>
       <section className="hero" id="home"><picture className="hero-picture"><source media="(max-width: 800px)" srcSet={w.photos[1]}/><img className="hero-image" src={w.photos[0]} alt={`${w.bride} and ${w.groom} together`} fetchPriority="high"/></picture><div className="hero-overlay"/><div className="hero-frame"/><div className="hero-content"><p className="eyebrow hero-eyebrow">With joyful hearts and grateful families</p><p className="hero-pretitle">The wedding celebration of</p><h1>{w.groom}<span>&amp;</span>{w.bride}</h1><p className="hero-date">29 <i>·</i> 12 <i>·</i> 2026</p><p className="hero-church">Holy Trinity Church <span>Bharatha · 3:00 PM</span></p><a className="hero-scroll" href="#invitation">Discover our invitation <ArrowDown size={16}/></a></div><div className="hero-corner">A new chapter begins</div></section>
