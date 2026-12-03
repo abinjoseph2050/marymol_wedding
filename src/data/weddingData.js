@@ -1,5 +1,6 @@
 // Couple and event details are kept here so the invitation is simple to update.
-const photo = (name) => `/mary_lins_photos/${name}.jpeg`;
+const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const photo = (name) => `${basePath}mary_lins_photos/${name}.jpeg`;
 
 export const wedding = {
   bride: 'Marymol',
