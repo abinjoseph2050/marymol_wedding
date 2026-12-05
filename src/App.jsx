@@ -100,8 +100,12 @@ function Countdown() {
   return <div className="countdown">{values.map(([label, value]) => <div className="count-unit" key={label}><b key={value}>{String(value).padStart(2, '0')}</b><span>{label}</span></div>)}</div>;
 }
 
-function EventCard({ title, date, time, venue, place, map, kind }) {
-  return <article className="event-card"><div className="event-card-heading"><span className="event-tag">{kind}</span><h3>{title}</h3></div><p className="event-when"><CalendarDays size={14}/><span>{date} · {time}</span></p><div className="event-place"><MapPin size={16}/><div><b>{venue}</b><span>{place}</span></div></div><a href={map} className="map-link" target="_blank" rel="noreferrer">Open in Maps <ArrowUpRight size={15}/></a></article>;
+function EventCard({ title, date, time, venue, place, map, kind, timelineLink = false }) {
+  return <article className={`event-card ${timelineLink ? 'event-card-ticket' : ''}`}>
+    <div className="event-card-primary"><div className="event-card-heading"><span className="event-tag">{kind}</span><h3>{title}</h3></div><p className="event-when"><CalendarDays size={14}/><span>{date} · {time}</span></p></div>
+    <div className="event-place"><MapPin size={16}/><div><b>{venue}</b><span>{place}</span></div></div>
+    {!timelineLink && <a href={map} className="map-link" target="_blank" rel="noreferrer">Open in Maps <ArrowUpRight size={15}/></a>}
+  </article>;
 }
 
 function JourneyRoute() {
@@ -301,7 +305,7 @@ export default function App() {
 
       <section className="invitation section-pad" id="invitation"><img className="invitation-backdrop" src={w.photos[2]} alt="" aria-hidden="true" loading="lazy"/><Reveal><span className="eyebrow">A promise blessed by God</span><p className="verse">“{w.verse}”</p><p className="verse-ref">{w.verseRef}</p><div className="ornament"><span/><Heart size={16} fill="currentColor"/><span/></div><h2>Together with their families</h2><div className="family-cards"><article className="family-card family-groom"><span className="family-label">The groom’s family</span><span className="family-monogram">L</span><p className="family-parents">{w.groomParents}</p><div className="family-address"><MapPin size={14}/><span>{w.groomAddress}</span></div></article><div className="family-union" aria-hidden="true"><Heart size={17} fill="currentColor"/></div><article className="family-card family-bride"><span className="family-label">The bride’s family</span><span className="family-monogram">M</span><p className="family-parents">{w.brideParents}</p><div className="family-address"><MapPin size={14}/><span>{w.brideAddress}</span></div></article></div><p className="cordially">cordially invite you to the wedding of</p><p className="names-line">{w.groomFull} <i>&</i> {w.brideFull}</p><p className="family-note">son of {w.groomParents}<br/>and daughter of {w.brideParents}</p><p className="secondary-invite">You are also warmly invited to the betrothal of {w.groom} &amp; {w.bride} on 26 December.</p></Reveal></section>
 
-      <section className="wedding-section section-pad"><Reveal className="section-heading"><span className="eyebrow">Our wedding day · 29 December 2026</span><h2>A day for <em>forever</em></h2><p>Join us as {w.groomFull} and {w.brideFull} begin their life together in the grace of God.</p></Reveal><div className="wedding-grid"><Reveal><EventCard title="The Wedding" date={w.wedding.date} time={w.wedding.time} venue={w.wedding.venue} place={w.wedding.place} map={w.wedding.map} kind="Holy Matrimony"/></Reveal><Reveal><EventCard title="Reception to Follow" date={w.wedding.date} time="After the ceremony" venue={w.reception.venue} place={w.reception.place} map={w.reception.map} kind="Celebration"/></Reveal></div></section>
+      <section className="wedding-section section-pad"><Reveal className="section-heading"><span className="eyebrow">Our wedding day · 29 December 2026</span><h2>A day for <em>forever</em></h2><p>Join us as {w.groomFull} and {w.brideFull} begin their life together in the grace of God.</p></Reveal><div className="wedding-grid"><Reveal><EventCard title="The Wedding" date={w.wedding.date} time={w.wedding.time} venue={w.wedding.venue} place={w.wedding.place} map={w.wedding.map} kind="Holy Matrimony" timelineLink/></Reveal></div></section>
 
       <JourneyRoute />
 
