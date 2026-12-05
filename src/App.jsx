@@ -1,9 +1,59 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Heart, MapPin, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Heart, MapPin, Volume2, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { wedding as w } from './data/weddingData.js';
 
 function Reveal({ children, className = '' }) { return <div className={`reveal ${className}`}>{children}</div>; }
+
+function HymnToggle() {
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => {
+    window.clearTimeout(timerRef.current);
+    audioRef.current?.close();
+  }, []);
+
+  const toggle = async () => {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    if (!audioRef.current) audioRef.current = new AudioContext();
+    const context = audioRef.current;
+    if (context.state === 'suspended') await context.resume();
+    if (playing) {
+      window.clearTimeout(timerRef.current);
+      setPlaying(false);
+      return;
+    }
+    setPlaying(true);
+    const melody = [392, 440, 493.88, 587.33, 493.88, 392];
+    const playPhrase = () => {
+      if (audioRef.current !== context) return;
+      const start = context.currentTime + .08;
+      melody.forEach((frequency, index) => {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        const noteStart = start + index * 1.1;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, noteStart);
+        gain.gain.setValueAtTime(.001, noteStart);
+        gain.gain.linearRampToValueAtTime(.12, noteStart + .05);
+        gain.gain.exponentialRampToValueAtTime(.0001, noteStart + 2.8);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(noteStart);
+        oscillator.stop(noteStart + 2.8);
+      });
+      timerRef.current = window.setTimeout(playPhrase, 12000);
+    };
+    playPhrase();
+  };
+
+  return <button className={`hymn-toggle ${playing ? 'is-playing' : ''}`} onClick={toggle} aria-label={playing ? 'Pause wedding hymn' : 'Play wedding hymn'} aria-pressed={playing}>
+    {playing ? <Volume2 size={16}/> : <Bell size={16}/>}<span>{playing ? 'Pause Hymn' : 'Play Hymn'}</span>
+  </button>;
+}
 
 function FallingLeaves() {
   useEffect(() => {
@@ -52,10 +102,6 @@ function EventCard({ title, date, time, venue, place, map, kind }) {
   return <article className="event-card"><span className="event-tag">{kind}</span><h3>{title}</h3><p className="event-when">{date}<span> · </span>{time}</p><div className="event-place"><MapPin size={17}/><div><b>{venue}</b><span>{place}</span></div></div><a href={map} className="map-link" target="_blank" rel="noreferrer">Open pinned location <ArrowUpRight size={16}/></a></article>;
 }
 
-function MapCard({ title, subtitle, address, map, query }) {
-  return <article className="map-card"><div className="map-preview"><iframe title={`${title} map location`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`}/><a href={map} target="_blank" rel="noreferrer" className="pin-label"><MapPin size={16}/><span>View exact pin</span><ArrowUpRight size={14}/></a></div><div className="map-info"><div><span className="map-kicker">{subtitle}</span><h3>{title}</h3><p>{address}</p></div><a href={map} target="_blank" rel="noreferrer" aria-label={`Open map for ${title}`}><ArrowUpRight size={19}/></a></div></article>;
-}
-
 function JourneyRoute() {
   const trackRef = useRef(null);
   const roadRef = useRef(null);
@@ -64,9 +110,9 @@ function JourneyRoute() {
   const pinRefs = useRef([]);
 
   const stops = [
-    { eyebrow: 'Stop 01 · Betrothal', title: w.betrothal.venue, date: w.betrothal.date, time: w.betrothal.time, place: w.betrothal.address, map: w.betrothal.map },
-    { eyebrow: 'Stop 02 · Wedding', title: w.wedding.venue, date: w.wedding.date, time: w.wedding.time, place: w.wedding.address, map: w.wedding.map },
-    { eyebrow: 'Stop 03 · Reception', title: w.reception.venue, date: w.wedding.date, time: 'After the ceremony', place: w.reception.address, map: w.reception.map },
+    { eyebrow: 'Stop 01 · Betrothal', title: w.betrothal.venue, day: '26', date: w.betrothal.date, time: w.betrothal.time, place: w.betrothal.address, map: w.betrothal.map },
+    { eyebrow: 'Stop 02 · Wedding', title: w.wedding.venue, day: '29', date: w.wedding.date, time: w.wedding.time, place: w.wedding.address, map: w.wedding.map },
+    { eyebrow: 'Stop 03 · Reception', title: w.reception.venue, day: '29', date: w.wedding.date, time: 'After the ceremony', place: w.reception.address, map: w.reception.map },
   ];
 
   useEffect(() => {
@@ -171,14 +217,14 @@ function JourneyRoute() {
     };
   }, []);
 
-  return <section className="journey-section section-pad" aria-label="The celebration journey">
+  return <section className="journey-section section-pad" id="locations" aria-label="The celebration journey">
     <Reveal className="section-heading"><span className="eyebrow">Three days · three happy stops</span><h2>Our celebration <em>journey</em></h2><p>Scroll along the golden road from our betrothal to the wedding and reception.</p></Reveal>
     <div className="journey-track" ref={trackRef}>
       <svg className="journey-road" ref={roadRef} aria-hidden="true"><path className="road-edge"/><path className="road-base"/><path className="road-dash"/><path className="road-trail" ref={trailRef}/></svg>
       <div className="journey-car" ref={carRef} aria-hidden="true"><svg viewBox="-12 0 160 82"><g className="exhaust"><circle cx="4" cy="51" r="4"/><circle cx="-2" cy="44" r="3"/></g><path d="M8 49q1-10 13-12l20-3q7-19 23-20h30q14 2 21 19l12 4q9 2 9 12v8q0 4-5 4H13q-5 0-5-5z" fill="#fdfbf7" stroke="#a47e3b" strokeWidth="2"/><path d="m48 33 7-13q3-4 11-4h10v17zm32-17h13q10 2 15 17H80z" fill="#e8e5dc" stroke="#d6c7a9" strokeWidth="1.5"/><path d="M78 17v17" stroke="#c5a059" strokeWidth="2"/><path d="M15 49h118M44 15q28-13 54 1" fill="none" stroke="#c5a059" strokeWidth="3" strokeDasharray="2 5" strokeLinecap="round"/><path d="M77 54c-7-5-6-10-3-10 2 0 3 2 3 3 0-1 1-3 3-3 4 0 4 5-3 10" fill="#a47e3b"/><rect x="5" y="52" width="9" height="5" rx="2" fill="#c5a059"/><rect x="132" y="52" width="9" height="5" rx="2" fill="#c5a059"/><g className="car-wheel"><circle cx="36" cy="61" r="11" fill="#382f2a"/><circle cx="36" cy="61" r="6" fill="#efe7da"/><path d="M36 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g><g className="car-wheel"><circle cx="112" cy="61" r="11" fill="#382f2a"/><circle cx="112" cy="61" r="6" fill="#efe7da"/><path d="M112 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g></svg></div>
       {stops.map((stop, index) => <div className={`journey-leg journey-leg-${index + 1}`} key={stop.eyebrow}>
         <div className={`journey-pin ${index === 2 ? 'journey-pin-final' : ''}`} ref={(node) => { pinRefs.current[index] = node; }} aria-hidden="true">{index === 2 ? '♥' : `0${index + 1}`}</div>
-        <article className="journey-ticket"><span className="journey-eyebrow">{stop.eyebrow}</span><h3>{stop.title}</h3><p>{stop.date} <i>·</i> {stop.time}</p><div className="journey-address"><MapPin size={15}/>{stop.place}</div><a href={stop.map} target="_blank" rel="noreferrer">Open this stop in Maps <ArrowUpRight size={14}/></a></article>
+        <article className="journey-ticket"><div className="journey-ticket-top"><span className="journey-eyebrow">{stop.eyebrow}</span><span className="ticket-year">2026 · KERALA</span></div><div className="journey-ticket-main"><div className="journey-date-stamp"><b>{stop.day}</b><span>DEC<br/>2026</span></div><div className="journey-event"><h3>{stop.title}</h3><p>{stop.date} <i>·</i> {stop.time}</p></div></div><div className="journey-ticket-bottom"><div className="journey-address"><MapPin size={15}/><span>{stop.place}</span></div><a href={stop.map} target="_blank" rel="noreferrer"><MapPin size={14}/> Directions <ArrowUpRight size={14}/></a></div></article>
       </div>)}
     </div>
   </section>;
@@ -247,6 +293,7 @@ export default function App() {
   return <>
     {!entered && <div className={`intro ${opening ? 'intro-open' : ''}`}><div className="intro-glow"/><div className="intro-inner"><span className="eyebrow">A joyful family invitation</span><button className="envelope" onClick={openInvitation} onPointerDown={celebrateTouch} aria-label="Touch the wax seal to open the invitation"><span className="envelope-paper"><small>TOGETHER WITH THEIR FAMILIES</small><b>{w.groom}<i>&</i>{w.bride}</b><small>INVITE YOU TO THEIR WEDDING</small><small>29 DECEMBER 2026 · 3:00 PM</small></span><span className="envelope-flap"/><span className="envelope-front"/><span className="envelope-seal">L <i>&</i> M</span></button><button className="open-button" onClick={openInvitation}>Open invitation <ArrowDown size={16}/></button><p className="intro-note">With love, in the grace of God</p><button className="skip-button" onClick={() => setEntered(true)}>Skip</button></div></div>}
     <FallingLeaves />
+    <nav className="site-nav" aria-label="Main navigation"><div className="site-nav-inner"><a href="#home" className="site-brand" aria-label="Lins and Marymol, home"><span>✝</span><b>L <i>&amp;</i> M</b></a><div className="site-nav-links"><a href="#invitation">Invitation</a><a href="#locations">Celebrations</a><a href="#gallery">Gallery</a></div><HymnToggle/></div></nav>
     <main onPointerDown={celebrateTouch}>
       <section className="hero" id="home"><picture className="hero-picture"><source media="(max-width: 800px)" srcSet={w.photos[1]}/><img className="hero-image" src={w.photos[0]} alt={`${w.bride} and ${w.groom} together`} fetchPriority="high"/></picture><div className="hero-overlay"/><div className="hero-frame"/><div className="hero-content"><p className="eyebrow hero-eyebrow">With joyful hearts and grateful families</p><p className="hero-pretitle">The wedding celebration of</p><h1>{w.groom}<span>&amp;</span>{w.bride}</h1><p className="hero-date">29 <i>·</i> 12 <i>·</i> 2026</p><p className="hero-church">Holy Trinity Church <span>Bharatha · 3:00 PM</span></p><a className="hero-scroll" href="#invitation">Discover our invitation <ArrowDown size={16}/></a></div><div className="hero-corner">A new chapter begins</div></section>
 
@@ -260,14 +307,11 @@ export default function App() {
 
       <section className="betrothal section-pad"><div className="event-photo reveal"><img src={w.photos[4]} alt={`${w.bride} and ${w.groom} sharing a moment`} loading="lazy"/><span className="photo-caption">A DAY OF JOY & PROMISE</span></div><Reveal className="event-copy"><span className="eyebrow">A family celebration before the wedding</span><h2>The betrothal<br/><em>of {w.groom} &amp; {w.bride}</em></h2><p className="event-intro">Please join both our families for this joyful promise and the beginning of our celebrations.</p><EventCard title="Betrothal Ceremony" date={w.betrothal.date} time={w.betrothal.time} venue={w.betrothal.venue} place={w.betrothal.address} map={w.betrothal.map} kind="Ceremony"/><a className="calendar-button" href="#" onClick={(event) => { event.preventDefault(); addCalendar(); }}><CalendarDays size={17}/> Add betrothal to calendar</a></Reveal></section>
 
-      <section className="maps-section section-pad" id="locations"><Reveal className="section-heading"><span className="eyebrow">Find your way</span><h2>Meet us <em>here.</em></h2><p>Tap a map to open the exact location and plan your journey.</p></Reveal><div className="maps-grid"><MapCard title={w.wedding.venue} subtitle="29 December · 3:00 PM" address={w.wedding.address} map={w.wedding.map} query={w.wedding.mapQuery}/><MapCard title={w.reception.venue} subtitle="Reception to follow" address={w.reception.address} map={w.reception.map} query={w.reception.mapQuery}/><MapCard title={w.betrothal.venue} subtitle="26 December · 11:30 AM" address={w.betrothal.address} map={w.betrothal.map} query={w.betrothal.mapQuery}/></div></section>
-
-      <section className="gallery-section section-pad"><Reveal className="section-heading"><span className="eyebrow">A few moments of us</span><h2>Our story, in <em>little frames.</em></h2></Reveal><div className="photo-grid">{w.photos.map((photo, index) => <button className={`photo-tile photo-${index + 1}`} key={photo} onClick={() => setPhotoIndex(index)} aria-label={`Open photo ${index + 1}`}><img src={photo} alt={`Marymol and Lins, photo ${index + 1}`} loading="lazy"/><span>0{index + 1} <ArrowUpRight size={15}/></span></button>)}</div></section>
+      <section className="gallery-section section-pad" id="gallery"><Reveal className="section-heading"><span className="eyebrow">A few moments of us</span><h2>Our story, in <em>little frames.</em></h2></Reveal><div className="photo-grid">{w.photos.map((photo, index) => <button className={`photo-tile photo-${index + 1}`} key={photo} onClick={() => setPhotoIndex(index)} aria-label={`Open photo ${index + 1}`}><img src={photo} alt={`Marymol and Lins, photo ${index + 1}`} loading="lazy"/><span>0{index + 1} <ArrowUpRight size={15}/></span></button>)}</div></section>
 
       <footer className="closing"><img src={w.photos[1]} alt="Lins and Marymol smiling together" loading="lazy"/><div className="closing-shade"/><div className="closing-content"><span className="eyebrow">With love from our families</span><p className="closing-line">We look forward to celebrating with you</p><h2>{w.groom}<i>&</i>{w.bride}</h2><p className="closing-dates">WEDDING · 29 DECEMBER 2026<br/>BETROTHAL · 26 DECEMBER 2026</p><span className="closing-flower">✳</span><a href="#locations" className="location-button">See all locations <MapPin size={16}/></a><p className="closing-verse">“{w.verse}” <span>{w.verseRef}</span></p></div><a className="back-top" href="#home" aria-label="Back to top"><ArrowUpRight size={19}/></a></footer>
     </main>
 
-    <a className="mobile-location" href="#locations"><MapPin size={16}/> Locations <ArrowUpRight size={15}/></a>
     {photoIndex >= 0 && <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery"><button className="lightbox-close" onClick={() => setPhotoIndex(-1)} aria-label="Close"><X/></button><button className="lightbox-arrow lightbox-left" onClick={() => setPhotoIndex((photoIndex + w.photos.length - 1) % w.photos.length)} aria-label="Previous photo"><ArrowLeft/></button><img src={w.photos[photoIndex]} alt={`Marymol and Lins, photo ${photoIndex + 1}`}/><button className="lightbox-arrow lightbox-right" onClick={() => setPhotoIndex((photoIndex + 1) % w.photos.length)} aria-label="Next photo"><ArrowRight/></button><span className="lightbox-count">{String(photoIndex + 1).padStart(2, '0')} / {String(w.photos.length).padStart(2, '0')}</span></div>}
   </>;
 }

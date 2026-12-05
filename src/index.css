@@ -115,3 +115,40 @@ h2 em{color:#A47E3B}
 @media(max-width:800px){.journey-section{padding-top:54px;padding-bottom:58px}.journey-section .section-heading{margin-bottom:15px}.journey-section .section-heading>p{font-size:11px}.journey-track{max-width:600px}.journey-leg{min-height:196px;padding:17px 8px 17px 27%}.journey-pin{left:13%;width:44px;height:44px;font-size:10px}.journey-ticket{padding:17px 16px}.journey-ticket h3{font-size:25px}.journey-car{width:88px;height:54px}}
 @media(max-width:480px){.journey-section{padding-top:48px;padding-bottom:48px}.journey-section .section-heading h2{font-size:40px}.journey-section .section-heading>p{max-width:300px;margin:0 auto}.journey-track{margin-left:-4px;margin-right:-4px}.journey-leg{min-height:181px;padding:14px 0 14px 24%}.journey-pin{left:11%;width:39px;height:39px}.journey-pin:after{inset:4px}.journey-ticket{padding:14px 13px;border-radius:5px}.journey-ticket h3{font-size:22px;margin:7px 0}.journey-ticket p{font-size:9px}.journey-address{font-size:9px}.journey-ticket>a{font-size:7px;margin-top:8px;min-height:32px}.journey-car{width:72px;height:46px}}
 @media(prefers-reduced-motion:reduce){.journey-car.moving .car-wheel,.journey-car.moving .exhaust{animation:none}}
+
+/* Demo 1 inspired compact header and Demo 2 inspired event tickets. */
+.site-nav{position:fixed;z-index:40;inset:0 0 auto;height:66px;background:#FAF7F2ed;border-bottom:1px solid #E8DDCB;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.site-nav-inner{width:min(1150px,100%);height:100%;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.site-brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#836329;white-space:nowrap}
+.site-brand>span{font-size:13px}.site-brand b{font:500 26px/.9 'Great Vibes','Cormorant Garamond',serif;letter-spacing:.035em;color:#2D2825}.site-brand i{font-style:normal;color:#A47E3B;font-size:.8em}
+.site-nav-links{display:flex;align-items:center;gap:clamp(18px,3vw,38px);margin-left:auto}
+.site-nav-links a{position:relative;padding:10px 0;color:#574c3f;text-decoration:none;text-transform:uppercase;font-size:9px;font-weight:600;letter-spacing:.15em;transition:color .2s}
+.site-nav-links a:after{content:'';position:absolute;left:0;right:100%;bottom:4px;height:1px;background:#C5A059;transition:right .25s}
+.site-nav-links a:hover{color:#836329}.site-nav-links a:hover:after{right:0}
+.hymn-toggle{min-height:38px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #D8C8A9;border-radius:999px;background:#FDFBF7;color:#836329;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}
+.hymn-toggle span{font-size:8px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
+.hymn-toggle:hover,.hymn-toggle.is-playing{background:#FBF5E8;border-color:#C5A059;box-shadow:0 4px 13px #71552317}
+.hymn-toggle.is-playing svg{animation:hymn-pulse 1.6s ease-in-out infinite}
+@keyframes hymn-pulse{50%{transform:scale(1.1);opacity:.65}}
+html{scroll-padding-top:78px}
+.journey-section{scroll-margin-top:68px}
+.journey-ticket{position:relative;padding:0;border:1px solid #E5D7BF;border-radius:9px;background:#FDFBF7;box-shadow:0 14px 36px #59462912;overflow:hidden;backdrop-filter:none}
+.journey-ticket:before,.journey-ticket:after{content:'';position:absolute;z-index:2;top:50%;width:18px;height:18px;border:1px solid #E5D7BF;border-radius:50%;background:#F1EADB;transform:translateY(-50%)}
+.journey-ticket:before{left:-10px}.journey-ticket:after{right:-10px}
+.journey-ticket-top{min-height:37px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 21px;border-bottom:1px dashed #DED0B8;background:linear-gradient(90deg,#FBF5E8,#FDFBF7 70%)}
+.ticket-year{color:#9A8768;font-size:7px;font-weight:600;letter-spacing:.15em;white-space:nowrap}
+.journey-ticket-main{display:flex;align-items:center;gap:16px;padding:15px 22px 13px}
+.journey-date-stamp{min-width:61px;display:flex;align-items:center;gap:6px;padding-right:14px;border-right:1px solid #E7DDCE;color:#836329}
+.journey-date-stamp b{font:500 42px/.8 var(--serif);letter-spacing:-.06em}
+.journey-date-stamp span{font-size:7px;line-height:1.45;font-weight:700;letter-spacing:.08em}
+.journey-event{min-width:0}.journey-ticket .journey-event h3{margin:0 0 5px;font:500 clamp(22px,3vw,30px)/.98 var(--serif);letter-spacing:-.015em;color:#3F362C}
+.journey-ticket .journey-event p{margin:0;color:#837763;font-size:9px;letter-spacing:.025em;line-height:1.55}
+.journey-ticket .journey-event p i{padding:0 3px;color:#C5A059}
+.journey-ticket-bottom{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 21px 0 22px;border-top:1px solid #F0E8DC;background:#FBF9F4}
+.journey-ticket .journey-address{align-items:center;gap:7px;min-width:0;color:#716858;font-size:9px}
+.journey-ticket .journey-address svg{color:#A47E3B}
+.journey-ticket .journey-address span{overflow:hidden;text-overflow:ellipsis}
+.journey-ticket>a{flex:0 0 auto;min-height:32px;margin:0;padding:0 11px;border:1px solid #D9C49D;border-radius:999px;background:#FDFBF7;color:#836329;font-size:7px;font-weight:600;letter-spacing:.1em}
+.journey-ticket>a:hover{background:#F3E8D2}
+@media(max-width:700px){.site-nav{height:58px}.site-nav-inner{padding:0 15px;gap:10px}.site-brand{gap:6px}.site-brand b{font-size:23px}.site-brand>span{font-size:11px}.site-nav-links{gap:clamp(10px,3.2vw,20px)}.site-nav-links a{font-size:7px;letter-spacing:.09em}.hymn-toggle{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}.hymn-toggle span{display:none}.site-nav-inner{gap:clamp(9px,2.4vw,17px)}html{scroll-padding-top:67px}}
+@media(max-width:390px){.site-nav-inner{padding:0 11px;gap:8px}.site-nav-links{gap:9px}.site-nav-links a{font-size:6.5px;letter-spacing:.065em}.journey-ticket-top{padding:0 16px}.ticket-year{font-size:6px}.journey-ticket-main{gap:11px;padding:13px 17px 11px}.journey-date-stamp{min-width:54px;padding-right:10px}.journey-date-stamp b{font-size:37px}.journey-ticket .journey-event h3{font-size:21px}.journey-ticket .journey-event p{font-size:8px}.journey-ticket-bottom{padding:0 15px 0 17px}.journey-ticket .journey-address{font-size:8px}.journey-ticket>a{gap:4px;padding:0 8px;font-size:6px}}
