@@ -152,3 +152,44 @@ html{scroll-padding-top:78px}
 .journey-ticket>a:hover{background:#F3E8D2}
 @media(max-width:700px){.site-nav{height:58px}.site-nav-inner{padding:0 15px;gap:10px}.site-brand{gap:6px}.site-brand b{font-size:23px}.site-brand>span{font-size:11px}.site-nav-links{gap:clamp(10px,3.2vw,20px)}.site-nav-links a{font-size:7px;letter-spacing:.09em}.hymn-toggle{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}.hymn-toggle span{display:none}.site-nav-inner{gap:clamp(9px,2.4vw,17px)}html{scroll-padding-top:67px}}
 @media(max-width:390px){.site-nav-inner{padding:0 11px;gap:8px}.site-nav-links{gap:9px}.site-nav-links a{font-size:6.5px;letter-spacing:.065em}.journey-ticket-top{padding:0 16px}.ticket-year{font-size:6px}.journey-ticket-main{gap:11px;padding:13px 17px 11px}.journey-date-stamp{min-width:54px;padding-right:10px}.journey-date-stamp b{font-size:37px}.journey-ticket .journey-event h3{font-size:21px}.journey-ticket .journey-event p{font-size:8px}.journey-ticket-bottom{padding:0 15px 0 17px}.journey-ticket .journey-address{font-size:8px}.journey-ticket>a{gap:4px;padding:0 8px;font-size:6px}}
+
+/* A keepsake style family introduction, route cards, and photo frames. */
+.invitation>.reveal{max-width:900px;margin:0 auto}
+.family-cards{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);align-items:stretch;gap:0;max-width:790px;margin:32px auto 39px}
+.family-card{position:relative;min-height:162px;padding:24px 25px 20px;text-align:left;border:1px solid #E1D2B9;border-radius:7px;background:linear-gradient(145deg,#FDFBF7 0%,#F8F2E7 100%);box-shadow:0 14px 34px #624a2710;overflow:hidden}
+.family-card:before{content:'';position:absolute;inset:7px;border:1px solid #E9DDC9;border-radius:4px;pointer-events:none}
+.family-card:after{content:'✦';position:absolute;right:18px;top:14px;color:#C5A059;font-size:11px;opacity:.75}
+.family-label{position:relative;z-index:1;display:block;margin-bottom:14px;color:#95743F;text-transform:uppercase;font-size:8px;font-weight:600;letter-spacing:.19em}
+.family-monogram{position:absolute;right:32px;top:36px;width:38px;height:38px;display:grid;place-items:center;border:1px solid #DDC99F;border-radius:50%;color:#A47E3B;font:italic 22px var(--serif);background:#FBF5E8}
+.family-parents{position:relative;z-index:1;max-width:calc(100% - 38px);margin:0 0 10px;color:#40382F;font:500 18px/1.15 var(--serif)}
+.family-address{display:flex;align-items:flex-start;gap:6px;color:#847967;font-size:9px;line-height:1.5}
+.family-address svg{flex:0 0 auto;margin-top:1px;color:#A47E3B}
+.family-union{position:relative;z-index:2;align-self:center;justify-self:center;width:35px;height:35px;display:grid;place-items:center;border:1px solid #D8C49E;border-radius:50%;background:#F3EBDD;color:#B5894D;box-shadow:0 4px 12px #644b2914}
+.family-union:before,.family-union:after{content:'';position:absolute;left:50%;z-index:-1;width:1px;height:70px;background:linear-gradient(transparent,#D8C49E,transparent)}
+.family-union:before{bottom:100%}.family-union:after{top:100%}
+.family-groom{border-top:2px solid #B99459}.family-bride{border-top:2px solid #D3B98E}
+.invitation .cordially{margin-top:0}
+.invitation .names-line{color:#342D26}
+.journey-ticket{background:linear-gradient(135deg,#fffefa 0%,#F9F3E9 100%);border-color:#DCCBAA;box-shadow:0 16px 38px #59462918;transition:transform .3s ease,box-shadow .3s ease}
+.journey-ticket:hover{transform:translateY(-3px);box-shadow:0 20px 42px #59462922}
+.journey-ticket-top{background:linear-gradient(100deg,#F1E6D0,#FDFBF7 78%);border-color:#DCCBAA}
+.journey-eyebrow{color:#866631;font-weight:700}
+.journey-date-stamp{position:relative;min-width:68px}
+.journey-date-stamp:before{content:'';position:absolute;inset:-9px 8px -9px -10px;z-index:-1;border-radius:4px;background:#F4EAD7}
+.journey-ticket .journey-event h3{color:#352D24}
+.journey-ticket-bottom{background:#F8F3EA;border-color:#E7DBC7}
+.journey-ticket>a{background:#FFFDF8;box-shadow:0 3px 9px #80622a12}
+.gallery-section{background:linear-gradient(180deg,#FAF7F2,#F3EBDD)}
+.gallery-section .section-heading{text-align:center}
+.photo-grid{gap:18px;max-width:1120px}
+.photo-tile{position:relative;isolation:isolate;border:1px solid #E4D8C4;border-radius:5px;padding:8px 8px 38px;background:linear-gradient(145deg,#fffefa,#F4EBDD);box-shadow:0 9px 22px #3c2a1714;overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .3s}
+.photo-tile:before{content:'';position:absolute;z-index:1;inset:8px 8px 38px;border:1px solid #FFFFFF85;pointer-events:none}
+.photo-tile img{position:absolute;inset:8px 8px 38px;width:calc(100% - 16px);height:calc(100% - 46px);object-fit:cover;transition:transform .55s ease,filter .4s}
+.photo-tile:hover,.photo-tile:focus-visible{z-index:2;transform:translateY(-5px);border-color:#D1B77F;box-shadow:0 17px 35px #49351e25}
+.photo-tile:hover img,.photo-tile:focus-visible img{transform:scale(1.025);filter:brightness(.94)}
+.photo-tile-label{position:absolute;inset:auto 13px 0;height:30px;display:flex;align-items:center;gap:9px;color:#80663E;opacity:1!important}
+.photo-tile-label b{font:500 16px var(--serif);color:#A47E3B}
+.photo-tile-label i{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 12px var(--serif);color:#786D5B}
+.photo-tile-label svg{margin-left:auto;flex:0 0 auto;color:#A47E3B}
+@media(max-width:800px){.family-cards{max-width:600px;margin:25px auto 31px}.family-card{min-height:151px;padding:21px 19px 17px}.family-monogram{right:25px;top:34px;width:33px;height:33px;font-size:19px}.family-parents{font-size:16px}.photo-grid{gap:12px}}
+@media(max-width:560px){.family-cards{grid-template-columns:1fr;gap:0;max-width:420px;margin:23px auto 29px}.family-card{min-height:auto;padding:19px 23px 17px}.family-label{margin-bottom:11px}.family-monogram{top:29px;right:33px}.family-parents{max-width:calc(100% - 50px);font-size:17px}.family-union{width:31px;height:31px;margin:-2px 0}.family-union:before,.family-union:after{height:13px}.family-address{font-size:9px}.photo-grid{gap:9px}.photo-tile{padding:6px 6px 32px}.photo-tile:before{inset:6px 6px 32px}.photo-tile img{inset:6px 6px 32px;width:calc(100% - 12px);height:calc(100% - 38px)}.photo-tile-label{inset:auto 9px 0;height:26px;gap:6px}.photo-tile-label b{font-size:14px}.photo-tile-label i{font-size:10px}}
