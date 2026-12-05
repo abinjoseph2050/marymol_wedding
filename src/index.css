@@ -305,3 +305,10 @@ html{scroll-padding-top:78px}
 .wedding-grid .event-card-ticket .event-place span{font-size:10px;line-height:1.5}
 .wedding-grid .event-card-ticket .event-when{margin-bottom:0}
 @media(max-width:600px){.wedding-grid .event-card-ticket{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:15px 13px}.wedding-grid .event-card-ticket .event-card-primary{padding-right:11px}.wedding-grid .event-card-ticket .event-card-heading h3{font-size:clamp(17px,5.1vw,23px);white-space:normal;line-height:1}.wedding-grid .event-card-ticket .event-place{min-height:76px;padding:7px 0 7px 11px}.wedding-grid .event-card-ticket .event-place b{font-size:10px}.wedding-grid .event-card-ticket .event-place span{font-size:8px}.wedding-grid .event-card-ticket .event-when{font-size:8px}}
+.event-card-ticket{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:0;padding:20px 22px;border:1px solid #E7DDCE;border-top:2px solid #C5A059;border-radius:7px;background:#FDFBF7;box-shadow:0 8px 22px #5946290a}
+.event-card-ticket .event-card-primary{min-width:0;padding-right:18px}
+.event-card-ticket .event-place{min-width:0;min-height:70px;align-items:center;margin:0;padding:7px 0 7px 19px;border:0;border-left:1px dotted #B9975A}
+.event-card-ticket .event-place b{font-size:12px;line-height:1.35}
+.event-card-ticket .event-place span{font-size:10px;line-height:1.5}
+.event-card-ticket .event-when{margin-bottom:0}
+@media(max-width:600px){.event-card-ticket{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:15px 13px}.event-card-ticket .event-card-primary{padding-right:11px}.event-card-ticket .event-card-heading h3{font-size:clamp(17px,5.1vw,23px);white-space:normal;line-height:1}.event-card-ticket .event-place{min-height:76px;padding:7px 0 7px 11px}.event-card-ticket .event-place b{font-size:10px}.event-card-ticket .event-place span{font-size:8px}.event-card-ticket .event-when{font-size:8px}}
