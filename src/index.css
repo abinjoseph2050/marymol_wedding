@@ -202,3 +202,51 @@ html{scroll-padding-top:78px}
 .journey-ticket .journey-event p.journey-date-full i{color:#B08B4D}
 .journey-ticket>a{white-space:nowrap}
 @media(max-width:390px){.journey-date-stamp{min-width:59px;height:62px;padding:4px 5px}.journey-date-stamp b{font-size:36px}.journey-date-stamp span{font-size:7px}.journey-ticket .journey-event p.journey-date-full{font-size:9px}.journey-ticket>a{font-size:7px}}
+.journey-map-preview{position:relative;height:150px;margin:0 15px 14px;overflow:hidden;border:1px solid #DED0B8;border-radius:5px;background:#EDE8DC}
+.journey-map-preview iframe{display:block;width:100%;height:100%;border:0;filter:sepia(.12) saturate(.82)}
+.journey-map-preview>span{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid #E8DDCB;border-radius:999px;background:#FDFBF7ed;color:#836329;box-shadow:0 3px 10px #3a2e1e17;font-size:7px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;pointer-events:none}
+.journey-map-preview>span svg{flex:0 0 auto}
+@media(max-width:600px){.journey-map-preview{height:126px;margin:0 11px 11px}}
+@media(max-width:390px){.journey-map-preview{height:112px;margin:0 9px 9px}}
+
+/* Clear, lightweight wedding cards and thumb-friendly mobile spacing. */
+.wedding-grid .event-card{padding:19px 21px 17px;border:1px solid #E7DDCE;border-top:2px solid #C5A059;border-radius:7px;background:#FDFBF7;box-shadow:0 8px 22px #5946290a}
+.event-card-heading .event-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border:1px solid #E6D7B9;border-radius:999px;background:#FBF5E8;font-size:7px;letter-spacing:.14em}
+.event-card-heading h3{margin:9px 0 11px;font-size:25px}
+.wedding-grid .event-when{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:#836329;font-size:10px;font-weight:600;letter-spacing:.02em}
+.wedding-grid .event-when svg{flex:0 0 auto;color:#A47E3B}
+.wedding-grid .event-place{padding-top:12px;margin-top:0}
+.wedding-grid .event-place b{font-size:11px}
+.wedding-grid .event-place span{font-size:10px}
+.wedding-grid .map-link{min-height:39px;margin-top:12px;padding:0 13px;border-radius:999px;background:#836329;color:#fffaf0;font-size:8px;font-weight:600;letter-spacing:.09em}
+.wedding-grid .map-link:hover{background:#6E5325}
+.journey-ticket>a{min-height:40px;padding:0 12px;border-color:#836329;background:#836329;color:#fffaf0;font-size:7px;font-weight:700;letter-spacing:.07em;box-shadow:0 4px 10px #71552325}
+.journey-ticket>a:hover{background:#6E5325;color:#fffaf0}
+.journey-ticket>a svg{color:inherit}
+@media(max-width:600px){
+  .invitation.section-pad{padding-top:47px;padding-bottom:42px}
+  .wedding-section.section-pad{padding-top:35px;padding-bottom:38px}
+  .betrothal.section-pad{padding-top:39px;padding-bottom:40px}
+  .gallery-section.section-pad{padding-top:46px;padding-bottom:48px}
+  .section-heading{margin-bottom:20px}
+  .wedding-grid{gap:10px}
+  .wedding-grid .event-card{padding:16px 17px 14px}
+  .event-card-heading h3{font-size:23px;margin:7px 0 9px}
+  .wedding-grid .event-when{font-size:9px;margin-bottom:11px}
+  .wedding-grid .event-place{padding-top:10px}
+  .wedding-grid .map-link{min-height:42px;margin-top:8px}
+  .journey-ticket-bottom{gap:7px;padding-left:13px;padding-right:13px}
+  .journey-ticket .journey-address{font-size:8px}
+  .journey-ticket>a{min-height:42px;padding:0 10px;font-size:7px}
+  .journey-section{padding-top:43px;padding-bottom:44px}
+  .count-section{min-height:300px;padding:43px 14px}
+  .maps-section{padding:0}
+  .gallery-section .section-heading{margin-bottom:19px}
+}
+@media(max-width:380px){
+  .section-pad{padding-left:16px;padding-right:16px}
+  .journey-ticket-bottom{padding-left:10px;padding-right:10px}
+  .journey-ticket .journey-address{gap:5px;font-size:7px}
+  .journey-ticket>a{gap:4px;padding:0 8px;font-size:6.5px}
+  .wedding-grid .event-card{padding:15px}
+}

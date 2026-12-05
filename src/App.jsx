@@ -27,25 +27,27 @@ function HymnToggle() {
       return;
     }
     setPlaying(true);
-    const melody = [392, 440, 493.88, 587.33, 493.88, 392];
+    const melody = [659.25, 659.25, 698.46, 784, 698.46, 659.25, 587.33, 523.25];
     const playPhrase = () => {
       if (audioRef.current !== context) return;
       const start = context.currentTime + .08;
       melody.forEach((frequency, index) => {
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        const noteStart = start + index * 1.1;
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(frequency, noteStart);
-        gain.gain.setValueAtTime(.001, noteStart);
-        gain.gain.linearRampToValueAtTime(.12, noteStart + .05);
-        gain.gain.exponentialRampToValueAtTime(.0001, noteStart + 2.8);
-        oscillator.connect(gain);
-        gain.connect(context.destination);
-        oscillator.start(noteStart);
-        oscillator.stop(noteStart + 2.8);
+        const noteStart = start + index * .72;
+        [{ ratio: 1, volume: .09 }, { ratio: 2.76, volume: .022 }].forEach(({ ratio, volume }) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency * ratio, noteStart);
+          gain.gain.setValueAtTime(.001, noteStart);
+          gain.gain.linearRampToValueAtTime(volume, noteStart + .035);
+          gain.gain.exponentialRampToValueAtTime(.0001, noteStart + 2.2);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(noteStart);
+          oscillator.stop(noteStart + 2.2);
+        });
       });
-      timerRef.current = window.setTimeout(playPhrase, 12000);
+      timerRef.current = window.setTimeout(playPhrase, 10500);
     };
     playPhrase();
   };
@@ -99,7 +101,7 @@ function Countdown() {
 }
 
 function EventCard({ title, date, time, venue, place, map, kind }) {
-  return <article className="event-card"><span className="event-tag">{kind}</span><h3>{title}</h3><p className="event-when">{date}<span> · </span>{time}</p><div className="event-place"><MapPin size={17}/><div><b>{venue}</b><span>{place}</span></div></div><a href={map} className="map-link" target="_blank" rel="noreferrer">Open pinned location <ArrowUpRight size={16}/></a></article>;
+  return <article className="event-card"><div className="event-card-heading"><span className="event-tag">{kind}</span><h3>{title}</h3></div><p className="event-when"><CalendarDays size={14}/><span>{date} · {time}</span></p><div className="event-place"><MapPin size={16}/><div><b>{venue}</b><span>{place}</span></div></div><a href={map} className="map-link" target="_blank" rel="noreferrer">Open in Maps <ArrowUpRight size={15}/></a></article>;
 }
 
 function JourneyRoute() {
@@ -110,9 +112,9 @@ function JourneyRoute() {
   const pinRefs = useRef([]);
 
   const stops = [
-    { eyebrow: 'Stop 01 · Betrothal', title: w.betrothal.venue, day: '26', date: w.betrothal.date, time: w.betrothal.time, place: w.betrothal.address, map: w.betrothal.map },
-    { eyebrow: 'Stop 02 · Wedding', title: w.wedding.venue, day: '29', date: w.wedding.date, time: w.wedding.time, place: w.wedding.address, map: w.wedding.map },
-    { eyebrow: 'Stop 03 · Reception', title: w.reception.venue, day: '29', date: w.wedding.date, time: 'After the ceremony', place: w.reception.address, map: w.reception.map },
+    { eyebrow: 'Stop 01 · Betrothal', title: w.betrothal.venue, day: '26', date: w.betrothal.date, time: w.betrothal.time, place: w.betrothal.address, map: w.betrothal.map, mapQuery: w.betrothal.mapQuery },
+    { eyebrow: 'Stop 02 · Wedding', title: w.wedding.venue, day: '29', date: w.wedding.date, time: w.wedding.time, place: w.wedding.address, map: w.wedding.map, mapQuery: w.wedding.mapQuery },
+    { eyebrow: 'Stop 03 · Reception', title: w.reception.venue, day: '29', date: w.wedding.date, time: 'After the ceremony', place: w.reception.address, map: w.reception.map, mapQuery: w.reception.mapQuery },
   ];
 
   useEffect(() => {
@@ -221,10 +223,10 @@ function JourneyRoute() {
     <Reveal className="section-heading"><span className="eyebrow">Three days · three happy stops</span><h2>Our celebration <em>journey</em></h2><p>Scroll along the golden road from our betrothal to the wedding and reception.</p></Reveal>
     <div className="journey-track" ref={trackRef}>
       <svg className="journey-road" ref={roadRef} aria-hidden="true"><path className="road-edge"/><path className="road-base"/><path className="road-dash"/><path className="road-trail" ref={trailRef}/></svg>
-      <div className="journey-car" ref={carRef} aria-hidden="true"><svg viewBox="-12 0 160 82"><g className="exhaust"><circle cx="4" cy="51" r="4"/><circle cx="-2" cy="44" r="3"/></g><path d="M8 49q1-10 13-12l20-3q7-19 23-20h30q14 2 21 19l12 4q9 2 9 12v8q0 4-5 4H13q-5 0-5-5z" fill="#fdfbf7" stroke="#a47e3b" strokeWidth="2"/><path d="m48 33 7-13q3-4 11-4h10v17zm32-17h13q10 2 15 17H80z" fill="#e8e5dc" stroke="#d6c7a9" strokeWidth="1.5"/><path d="M78 17v17" stroke="#c5a059" strokeWidth="2"/><path d="M15 49h118M44 15q28-13 54 1" fill="none" stroke="#c5a059" strokeWidth="3" strokeDasharray="2 5" strokeLinecap="round"/><path d="M77 54c-7-5-6-10-3-10 2 0 3 2 3 3 0-1 1-3 3-3 4 0 4 5-3 10" fill="#a47e3b"/><rect x="5" y="52" width="9" height="5" rx="2" fill="#c5a059"/><rect x="132" y="52" width="9" height="5" rx="2" fill="#c5a059"/><g className="car-wheel"><circle cx="36" cy="61" r="11" fill="#382f2a"/><circle cx="36" cy="61" r="6" fill="#efe7da"/><path d="M36 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g><g className="car-wheel"><circle cx="112" cy="61" r="11" fill="#382f2a"/><circle cx="112" cy="61" r="6" fill="#efe7da"/><path d="M112 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g></svg></div>
+      <div className="journey-car" ref={carRef} aria-hidden="true"><svg viewBox="-12 0 160 82"><g className="exhaust"><path d="M4 53c-6-4-5-8-2-8 1 0 2 1 2 2 0-1 1-2 2-2 3 0 4 4-2 8z" fill="#C58B88"/><circle cx="-3" cy="42" r="2" fill="#D8B77B"/></g><path d="M8 49q2-9 13-11l25-3 9-12q5-7 15-7h26q13 1 20 19l12 4q10 2 11 12v8q0 5-6 5H14q-6 0-6-5z" fill="#EBCFC8" stroke="#9B6F55" strokeWidth="2"/><path d="M56 33l7-12q3-3 8-3h12v15zm32-15h12q9 2 14 15H88z" fill="#DCE8E5" stroke="#B98B6A" strokeWidth="1.5"/><path d="M84 18v16M14 48h119" stroke="#B98B6A" strokeWidth="1.8"/><path d="M45 16q29-11 56 1" fill="none" stroke="#B58A4C" strokeWidth="3.4" strokeDasharray=".1 5" strokeLinecap="round"/><g fill="#F7E9C8" stroke="#B58A4C" strokeWidth="1"><circle cx="53" cy="15" r="3"/><circle cx="62" cy="12" r="3"/><circle cx="72" cy="11" r="3.5"/><circle cx="83" cy="11" r="3"/><circle cx="94" cy="13" r="3"/><circle cx="103" cy="16" r="3"/></g><g fill="#C58B88"><circle cx="72" cy="11" r="1.3"/><circle cx="94" cy="13" r="1.2"/></g><path d="M77 54c-7-5-6-10-3-10 2 0 3 2 3 3 0-1 1-3 3-3 4 0 4 5-3 10" fill="#9B6F55"/><path d="M120 39q9-3 13 2" fill="none" stroke="#B58A4C" strokeWidth="2.4" strokeLinecap="round"/><circle cx="135" cy="44" r="2.8" fill="#F6E6B8" stroke="#B58A4C" strokeWidth="1"/><rect x="5" y="52" width="9" height="5" rx="2" fill="#B58A4C"/><rect x="132" y="52" width="9" height="5" rx="2" fill="#B58A4C"/><g className="car-wheel"><circle cx="36" cy="61" r="11" fill="#382F2A"/><circle cx="36" cy="61" r="6" fill="#F0E5D2"/><path d="M36 56v10m-5-5h10m-9-4 8 8m0-8-8 8" stroke="#A47E3B" strokeWidth="1.3"/></g><g className="car-wheel"><circle cx="112" cy="61" r="11" fill="#382F2A"/><circle cx="112" cy="61" r="6" fill="#F0E5D2"/><path d="M112 56v10m-5-5h10m-9-4 8 8m0-8-8 8" stroke="#A47E3B" strokeWidth="1.3"/></g></svg></div>
       {stops.map((stop, index) => <div className={`journey-leg journey-leg-${index + 1}`} key={stop.eyebrow}>
         <div className={`journey-pin ${index === 2 ? 'journey-pin-final' : ''}`} ref={(node) => { pinRefs.current[index] = node; }} aria-hidden="true">{index === 2 ? '♥' : `0${index + 1}`}</div>
-        <article className="journey-ticket"><div className="journey-ticket-top"><span className="journey-eyebrow">{stop.eyebrow}</span><span className="ticket-year">2026 · KERALA</span></div><div className="journey-ticket-main"><div className="journey-date-stamp"><b>{stop.day}</b><span>DEC<br/>2026</span></div><div className="journey-event"><h3>{stop.title}</h3><p className="journey-date-full">{stop.date} <i>·</i> {stop.time}</p></div></div><div className="journey-ticket-bottom"><div className="journey-address"><MapPin size={15}/><span>{stop.place}</span></div><a href={stop.map} target="_blank" rel="noreferrer"><MapPin size={14}/> Open in Maps <ArrowUpRight size={14}/></a></div></article>
+        <article className="journey-ticket"><div className="journey-ticket-top"><span className="journey-eyebrow">{stop.eyebrow}</span><span className="ticket-year">2026 · KERALA</span></div><div className="journey-ticket-main"><div className="journey-date-stamp"><b>{stop.day}</b><span>DEC<br/>2026</span></div><div className="journey-event"><h3>{stop.title}</h3><p className="journey-date-full">{stop.date} <i>·</i> {stop.time}</p></div></div><div className="journey-map-preview"><iframe title={`Map preview for ${stop.title}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(stop.mapQuery)}&z=15&output=embed`}/><span><MapPin size={12}/> Venue location</span></div><div className="journey-ticket-bottom"><div className="journey-address"><MapPin size={15}/><span>{stop.place}</span></div><a href={stop.map} target="_blank" rel="noreferrer"><MapPin size={14}/> Open in Maps <ArrowUpRight size={14}/></a></div></article>
       </div>)}
     </div>
   </section>;
