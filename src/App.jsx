@@ -8,48 +8,39 @@ function Reveal({ children, className = '' }) { return <div className={`reveal $
 function HymnToggle() {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef(null);
-  const timerRef = useRef(null);
 
-  useEffect(() => () => {
-    window.clearTimeout(timerRef.current);
-    audioRef.current?.close();
+  useEffect(() => {
+    const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+    const audio = new Audio(`${basePath}music/${encodeURIComponent('where our love rests.mp3')}`);
+    audio.preload = 'none';
+    const onEnded = () => setPlaying(false);
+    audio.addEventListener('ended', onEnded);
+    audioRef.current = audio;
+    return () => {
+      audio.pause();
+      audio.removeEventListener('ended', onEnded);
+      audio.removeAttribute('src');
+      audio.load();
+      audioRef.current = null;
+    };
   }, []);
 
   const toggle = async () => {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContext) return;
-    if (!audioRef.current) audioRef.current = new AudioContext();
-    const context = audioRef.current;
-    if (context.state === 'suspended') await context.resume();
-    if (playing) {
-      window.clearTimeout(timerRef.current);
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
       setPlaying(false);
       return;
     }
-    setPlaying(true);
-    const melody = [392, 493.88, 587.33, 659.25, 587.33, 493.88, 440, 523.25, 659.25, 587.33, 523.25, 392];
-    const playPhrase = () => {
-      if (audioRef.current !== context) return;
-      const start = context.currentTime + .08;
-      melody.forEach((frequency, index) => {
-        const noteStart = start + index * .39;
-        [{ ratio: 1, volume: .042, type: 'triangle' }, { ratio: 2, volume: .009, type: 'sine' }].forEach(({ ratio, volume, type }) => {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          oscillator.type = type;
-          oscillator.frequency.setValueAtTime(frequency * ratio, noteStart);
-          gain.gain.setValueAtTime(.001, noteStart);
-          gain.gain.linearRampToValueAtTime(volume, noteStart + .018);
-          gain.gain.exponentialRampToValueAtTime(.0001, noteStart + .72);
-          oscillator.connect(gain);
-          gain.connect(context.destination);
-          oscillator.start(noteStart);
-          oscillator.stop(noteStart + .74);
-        });
-      });
-      timerRef.current = window.setTimeout(playPhrase, 8500);
-    };
-    playPhrase();
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
   };
 
   return <button className={`hymn-toggle ${playing ? 'is-playing' : ''}`} onClick={toggle} aria-label={playing ? 'Pause wedding hymn' : 'Play wedding hymn'} aria-pressed={playing}>
