@@ -27,27 +27,27 @@ function HymnToggle() {
       return;
     }
     setPlaying(true);
-    const melody = [659.25, 659.25, 698.46, 784, 698.46, 659.25, 587.33, 523.25];
+    const melody = [392, 493.88, 587.33, 659.25, 587.33, 493.88, 440, 523.25, 659.25, 587.33, 523.25, 392];
     const playPhrase = () => {
       if (audioRef.current !== context) return;
       const start = context.currentTime + .08;
       melody.forEach((frequency, index) => {
-        const noteStart = start + index * .72;
-        [{ ratio: 1, volume: .09 }, { ratio: 2.76, volume: .022 }].forEach(({ ratio, volume }) => {
+        const noteStart = start + index * .39;
+        [{ ratio: 1, volume: .042, type: 'triangle' }, { ratio: 2, volume: .009, type: 'sine' }].forEach(({ ratio, volume, type }) => {
           const oscillator = context.createOscillator();
           const gain = context.createGain();
-          oscillator.type = 'sine';
+          oscillator.type = type;
           oscillator.frequency.setValueAtTime(frequency * ratio, noteStart);
           gain.gain.setValueAtTime(.001, noteStart);
-          gain.gain.linearRampToValueAtTime(volume, noteStart + .035);
-          gain.gain.exponentialRampToValueAtTime(.0001, noteStart + 2.2);
+          gain.gain.linearRampToValueAtTime(volume, noteStart + .018);
+          gain.gain.exponentialRampToValueAtTime(.0001, noteStart + .72);
           oscillator.connect(gain);
           gain.connect(context.destination);
           oscillator.start(noteStart);
-          oscillator.stop(noteStart + 2.2);
+          oscillator.stop(noteStart + .74);
         });
       });
-      timerRef.current = window.setTimeout(playPhrase, 10500);
+      timerRef.current = window.setTimeout(playPhrase, 8500);
     };
     playPhrase();
   };
@@ -226,7 +226,7 @@ function JourneyRoute() {
       <div className="journey-car" ref={carRef} aria-hidden="true"><svg viewBox="-12 0 160 82"><g className="exhaust"><path d="M4 53c-6-4-5-8-2-8 1 0 2 1 2 2 0-1 1-2 2-2 3 0 4 4-2 8z" fill="#C58B88"/><circle cx="-3" cy="42" r="2" fill="#D8B77B"/></g><path d="M8 49q2-9 13-11l25-3 9-12q5-7 15-7h26q13 1 20 19l12 4q10 2 11 12v8q0 5-6 5H14q-6 0-6-5z" fill="#EBCFC8" stroke="#9B6F55" strokeWidth="2"/><path d="M56 33l7-12q3-3 8-3h12v15zm32-15h12q9 2 14 15H88z" fill="#DCE8E5" stroke="#B98B6A" strokeWidth="1.5"/><path d="M84 18v16M14 48h119" stroke="#B98B6A" strokeWidth="1.8"/><path d="M45 16q29-11 56 1" fill="none" stroke="#B58A4C" strokeWidth="3.4" strokeDasharray=".1 5" strokeLinecap="round"/><g fill="#F7E9C8" stroke="#B58A4C" strokeWidth="1"><circle cx="53" cy="15" r="3"/><circle cx="62" cy="12" r="3"/><circle cx="72" cy="11" r="3.5"/><circle cx="83" cy="11" r="3"/><circle cx="94" cy="13" r="3"/><circle cx="103" cy="16" r="3"/></g><g fill="#C58B88"><circle cx="72" cy="11" r="1.3"/><circle cx="94" cy="13" r="1.2"/></g><path d="M77 54c-7-5-6-10-3-10 2 0 3 2 3 3 0-1 1-3 3-3 4 0 4 5-3 10" fill="#9B6F55"/><path d="M120 39q9-3 13 2" fill="none" stroke="#B58A4C" strokeWidth="2.4" strokeLinecap="round"/><circle cx="135" cy="44" r="2.8" fill="#F6E6B8" stroke="#B58A4C" strokeWidth="1"/><rect x="5" y="52" width="9" height="5" rx="2" fill="#B58A4C"/><rect x="132" y="52" width="9" height="5" rx="2" fill="#B58A4C"/><g className="car-wheel"><circle cx="36" cy="61" r="11" fill="#382F2A"/><circle cx="36" cy="61" r="6" fill="#F0E5D2"/><path d="M36 56v10m-5-5h10m-9-4 8 8m0-8-8 8" stroke="#A47E3B" strokeWidth="1.3"/></g><g className="car-wheel"><circle cx="112" cy="61" r="11" fill="#382F2A"/><circle cx="112" cy="61" r="6" fill="#F0E5D2"/><path d="M112 56v10m-5-5h10m-9-4 8 8m0-8-8 8" stroke="#A47E3B" strokeWidth="1.3"/></g></svg></div>
       {stops.map((stop, index) => <div className={`journey-leg journey-leg-${index + 1}`} key={stop.eyebrow}>
         <div className={`journey-pin ${index === 2 ? 'journey-pin-final' : ''}`} ref={(node) => { pinRefs.current[index] = node; }} aria-hidden="true">{index === 2 ? '♥' : `0${index + 1}`}</div>
-        <article className="journey-ticket"><div className="journey-ticket-top"><span className="journey-eyebrow">{stop.eyebrow}</span><span className="ticket-year">2026 · KERALA</span></div><div className="journey-ticket-main"><div className="journey-date-stamp"><b>{stop.day}</b><span>DEC<br/>2026</span></div><div className="journey-event"><h3>{stop.title}</h3><p className="journey-date-full">{stop.date} <i>·</i> {stop.time}</p></div></div><div className="journey-map-preview"><iframe title={`Map preview for ${stop.title}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(stop.mapQuery)}&z=15&output=embed`}/><span><MapPin size={12}/> Venue location</span></div><div className="journey-ticket-bottom"><div className="journey-address"><MapPin size={15}/><span>{stop.place}</span></div><a href={stop.map} target="_blank" rel="noreferrer"><MapPin size={14}/> Open in Maps <ArrowUpRight size={14}/></a></div></article>
+        <article className="journey-ticket"><div className="journey-ticket-top"><span className="journey-eyebrow">{stop.eyebrow}</span><span className="ticket-year">2026 · KERALA</span></div><div className="journey-ticket-main"><div className="journey-date-stamp"><b>{stop.day}</b><span>DEC<br/>2026</span></div><div className="journey-event"><h3>{stop.title}</h3><p className="journey-date-full">{stop.date} <i>·</i> {stop.time}</p></div></div><div className="journey-map-preview"><iframe title={`Map preview for ${stop.title}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(stop.mapQuery)}&z=15&output=embed`}/><span><MapPin size={12}/> Venue location</span></div><div className="journey-ticket-bottom"><div className="journey-address"><MapPin size={15}/><span>{stop.place}</span></div><a className="journey-map-action" href={stop.map} target="_blank" rel="noreferrer" aria-label={`Open ${stop.title} in Maps`}><span className="journey-map-icon"><MapPin size={21}/><i>TAP</i></span><span className="journey-map-action-label">Open in Maps</span><ArrowUpRight size={14}/></a></div></article>
       </div>)}
     </div>
   </section>;
@@ -299,7 +299,7 @@ export default function App() {
     <main onPointerDown={celebrateTouch}>
       <section className="hero" id="home"><picture className="hero-picture"><source media="(max-width: 800px)" srcSet={w.photos[1]}/><img className="hero-image" src={w.photos[0]} alt={`${w.bride} and ${w.groom} together`} fetchPriority="high"/></picture><div className="hero-overlay"/><div className="hero-frame"/><div className="hero-content"><p className="eyebrow hero-eyebrow">With joyful hearts and grateful families</p><p className="hero-pretitle">The wedding celebration of</p><h1>{w.groom}<span>&amp;</span>{w.bride}</h1><p className="hero-date">29 <i>·</i> 12 <i>·</i> 2026</p><p className="hero-church">Holy Trinity Church <span>Bharatha · 3:00 PM</span></p><a className="hero-scroll" href="#invitation">Discover our invitation <ArrowDown size={16}/></a></div><div className="hero-corner">A new chapter begins</div></section>
 
-      <section className="invitation section-pad" id="invitation"><Reveal><span className="eyebrow">A promise blessed by God</span><p className="verse">“{w.verse}”</p><p className="verse-ref">{w.verseRef}</p><div className="ornament"><span/><Heart size={16} fill="currentColor"/><span/></div><h2>Together with their families</h2><div className="family-cards"><article className="family-card family-groom"><span className="family-label">The groom’s family</span><span className="family-monogram">L</span><p className="family-parents">{w.groomParents}</p><div className="family-address"><MapPin size={14}/><span>{w.groomAddress}</span></div></article><div className="family-union" aria-hidden="true"><Heart size={17} fill="currentColor"/></div><article className="family-card family-bride"><span className="family-label">The bride’s family</span><span className="family-monogram">M</span><p className="family-parents">{w.brideParents}</p><div className="family-address"><MapPin size={14}/><span>{w.brideAddress}</span></div></article></div><p className="cordially">cordially invite you to the wedding of</p><p className="names-line">{w.groomFull} <i>&</i> {w.brideFull}</p><p className="family-note">son of {w.groomParents}<br/>and daughter of {w.brideParents}</p><p className="secondary-invite">You are also warmly invited to the betrothal of {w.groom} &amp; {w.bride} on 26 December.</p></Reveal></section>
+      <section className="invitation section-pad" id="invitation"><img className="invitation-backdrop" src={w.photos[2]} alt="" aria-hidden="true" loading="lazy"/><Reveal><span className="eyebrow">A promise blessed by God</span><p className="verse">“{w.verse}”</p><p className="verse-ref">{w.verseRef}</p><div className="ornament"><span/><Heart size={16} fill="currentColor"/><span/></div><h2>Together with their families</h2><div className="family-cards"><article className="family-card family-groom"><span className="family-label">The groom’s family</span><span className="family-monogram">L</span><p className="family-parents">{w.groomParents}</p><div className="family-address"><MapPin size={14}/><span>{w.groomAddress}</span></div></article><div className="family-union" aria-hidden="true"><Heart size={17} fill="currentColor"/></div><article className="family-card family-bride"><span className="family-label">The bride’s family</span><span className="family-monogram">M</span><p className="family-parents">{w.brideParents}</p><div className="family-address"><MapPin size={14}/><span>{w.brideAddress}</span></div></article></div><p className="cordially">cordially invite you to the wedding of</p><p className="names-line">{w.groomFull} <i>&</i> {w.brideFull}</p><p className="family-note">son of {w.groomParents}<br/>and daughter of {w.brideParents}</p><p className="secondary-invite">You are also warmly invited to the betrothal of {w.groom} &amp; {w.bride} on 26 December.</p></Reveal></section>
 
       <section className="wedding-section section-pad"><Reveal className="section-heading"><span className="eyebrow">Our wedding day · 29 December 2026</span><h2>A day for <em>forever</em></h2><p>Join us as {w.groomFull} and {w.brideFull} begin their life together in the grace of God.</p></Reveal><div className="wedding-grid"><Reveal><EventCard title="The Wedding" date={w.wedding.date} time={w.wedding.time} venue={w.wedding.venue} place={w.wedding.place} map={w.wedding.map} kind="Holy Matrimony"/></Reveal><Reveal><EventCard title="Reception to Follow" date={w.wedding.date} time="After the ceremony" venue={w.reception.venue} place={w.reception.place} map={w.reception.map} kind="Celebration"/></Reveal></div></section>
 

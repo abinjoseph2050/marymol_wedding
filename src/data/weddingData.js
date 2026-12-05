@@ -32,7 +32,7 @@ export const wedding = {
     venue: 'Eden Gardens',
     place: 'Pulakattukara, Thrissur, Kerala',
     address: 'Pulakattukara, Thrissur, Kerala',
-    map: 'https://maps.app.goo.gl/69BbAdxCF3x65hGo8',
+    map: 'https://maps.app.goo.gl/NVTbdScYaD1yU3Eu7',
     mapQuery: 'Eden Gardens, Pulakattukara, Thrissur, Kerala',
   },
   verse: 'He has made everything beautiful in its time.',
