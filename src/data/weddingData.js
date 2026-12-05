@@ -1,6 +1,7 @@
 // Couple and event details are kept here so the invitation is simple to update.
 const basePath = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const photo = (name) => `${basePath}mary_lins_photos/${name}.jpeg`;
+const qrCode = (name) => `${basePath}qr_codes/${encodeURIComponent(name)}`;
 
 export const wedding = {
   bride: 'Marymol',
@@ -17,6 +18,7 @@ export const wedding = {
     place: 'Ramapuram',
     address: 'Ramapuram, Kottayam, Kerala',
     map: 'https://maps.app.goo.gl/jumzTqEZEsZvkaqP8',
+    qrCode: qrCode("St. Augustine's Forane Church.svg"),
     mapQuery: "St Augustine's Forane Church, Ramapuram, Kottayam, Kerala",
   },
   wedding: {
@@ -26,6 +28,7 @@ export const wedding = {
     place: 'Bharatha, Thrissur, Kerala',
     address: 'Bharatha, Thrissur, Kerala',
     map: 'https://maps.app.goo.gl/5EeysGVtuEPy67bq9',
+    qrCode: qrCode('Holy Trinity Church.svg'),
     mapQuery: 'Holy Trinity Church, Bharatha, Thrissur, Kerala',
   },
   reception: {
@@ -33,6 +36,7 @@ export const wedding = {
     place: 'Pulakattukara, Thrissur, Kerala',
     address: 'Pulakattukara, Thrissur, Kerala',
     map: 'https://maps.app.goo.gl/NVTbdScYaD1yU3Eu7',
+    qrCode: qrCode('Eden gardens.svg'),
     mapQuery: 'Eden Gardens, Pulakattukara, Thrissur, Kerala',
   },
   verse: 'He has made everything beautiful in its time.',
