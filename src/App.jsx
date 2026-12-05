@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Heart, MapPin, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { wedding as w } from './data/weddingData.js';
@@ -54,6 +54,134 @@ function EventCard({ title, date, time, venue, place, map, kind }) {
 
 function MapCard({ title, subtitle, address, map, query }) {
   return <article className="map-card"><div className="map-preview"><iframe title={`${title} map location`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed`}/><a href={map} target="_blank" rel="noreferrer" className="pin-label"><MapPin size={16}/><span>View exact pin</span><ArrowUpRight size={14}/></a></div><div className="map-info"><div><span className="map-kicker">{subtitle}</span><h3>{title}</h3><p>{address}</p></div><a href={map} target="_blank" rel="noreferrer" aria-label={`Open map for ${title}`}><ArrowUpRight size={19}/></a></div></article>;
+}
+
+function JourneyRoute() {
+  const trackRef = useRef(null);
+  const roadRef = useRef(null);
+  const trailRef = useRef(null);
+  const carRef = useRef(null);
+  const pinRefs = useRef([]);
+
+  const stops = [
+    { eyebrow: 'Stop 01 · Betrothal', title: w.betrothal.venue, date: w.betrothal.date, time: w.betrothal.time, place: w.betrothal.address, map: w.betrothal.map },
+    { eyebrow: 'Stop 02 · Wedding', title: w.wedding.venue, date: w.wedding.date, time: w.wedding.time, place: w.wedding.address, map: w.wedding.map },
+    { eyebrow: 'Stop 03 · Reception', title: w.reception.venue, date: w.wedding.date, time: 'After the ceremony', place: w.reception.address, map: w.reception.map },
+  ];
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const road = roadRef.current;
+    const trail = trailRef.current;
+    const car = carRef.current;
+    if (!track || !road || !trail || !car) return undefined;
+
+    let samples = [];
+    let total = 0;
+    let pinYs = [];
+    let facing = 1;
+    let frame = 0;
+
+    const buildRoad = () => {
+      const bounds = track.getBoundingClientRect();
+      const width = Math.round(track.clientWidth);
+      const height = Math.round(track.scrollHeight);
+      if (!width || !height) return;
+
+      road.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      road.setAttribute('width', width);
+      road.setAttribute('height', height);
+      const points = pinRefs.current.filter(Boolean).map((pin) => {
+        const rect = pin.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2 - bounds.left, y: rect.top + rect.height / 2 - bounds.top };
+      });
+      if (points.length < 2) return;
+
+      pinYs = points.map((point) => point.y);
+      const swing = width < 600 ? 17 : 34;
+      let pathData = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 0; i < points.length - 1; i += 1) {
+        const a = points[i];
+        const b = points[i + 1];
+        const direction = i % 2 === 0 ? 1 : -1;
+        const middleX = (a.x + b.x) / 2 + direction * swing;
+        const middleY = (a.y + b.y) / 2;
+        const rise = b.y - a.y;
+        pathData += ` C ${a.x + direction * swing} ${a.y + rise * .3}, ${middleX} ${a.y + rise * .3}, ${middleX} ${middleY}`;
+        pathData += ` C ${middleX} ${middleY + rise * .3}, ${b.x - direction * swing} ${b.y - rise * .3}, ${b.x} ${b.y}`;
+      }
+
+      road.querySelectorAll('path').forEach((path) => path.setAttribute('d', pathData));
+      total = trail.getTotalLength();
+      samples = [];
+      for (let length = 0; length < total; length += 3) {
+        const point = trail.getPointAtLength(length);
+        samples.push({ length, x: point.x, y: point.y });
+      }
+      const end = trail.getPointAtLength(total);
+      samples.push({ length: total, x: end.x, y: end.y });
+      trail.style.strokeDasharray = `${total} ${total}`;
+      updateCar(true);
+    };
+
+    const updateCar = (force = false) => {
+      if (!samples.length) return;
+      const rect = track.getBoundingClientRect();
+      const targetY = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? samples[0].y : window.innerHeight * .53 - rect.top;
+      let low = 0;
+      let high = samples.length - 1;
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (samples[middle].y < targetY) low = middle + 1;
+        else high = middle;
+      }
+      const index = low;
+      const point = samples[index];
+      const before = samples[Math.max(0, index - 2)];
+      const after = samples[Math.min(samples.length - 1, index + 2)];
+      const dx = after.x - before.x;
+      const dy = after.y - before.y;
+      if (Math.abs(dx) > .8) facing = dx > 0 ? 1 : -1;
+      const tilt = index === 0 || index === samples.length - 1 ? 0 : Math.min(20, Math.atan2(dy, Math.max(4, Math.abs(dx))) * 180 / Math.PI);
+      car.style.transform = `translate(${point.x}px,${point.y}px) translate(-50%,-72%) rotate(${facing * tilt}deg) scaleX(${facing})`;
+      trail.style.strokeDashoffset = String(total - point.length);
+      pinRefs.current.forEach((pin, pinIndex) => pin?.parentElement?.classList.toggle('arrived', point.y >= pinYs[pinIndex] - 7));
+      if (!force) car.classList.add('moving');
+    };
+
+    const queueScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; updateCar(); });
+    };
+    const queueLayout = () => window.requestAnimationFrame(buildRoad);
+
+    buildRoad();
+    window.addEventListener('scroll', queueScroll, { passive: true });
+    window.addEventListener('resize', queueLayout);
+    window.addEventListener('load', queueLayout);
+    const observer = window.ResizeObserver ? new ResizeObserver(queueLayout) : null;
+    observer?.observe(track);
+    document.fonts?.ready?.then(queueLayout);
+    return () => {
+      window.removeEventListener('scroll', queueScroll);
+      window.removeEventListener('resize', queueLayout);
+      window.removeEventListener('load', queueLayout);
+      observer?.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <section className="journey-section section-pad" aria-label="The celebration journey">
+    <Reveal className="section-heading"><span className="eyebrow">Three days · three happy stops</span><h2>Our celebration <em>journey</em></h2><p>Scroll along the golden road from our betrothal to the wedding and reception.</p></Reveal>
+    <div className="journey-track" ref={trackRef}>
+      <svg className="journey-road" ref={roadRef} aria-hidden="true"><path className="road-edge"/><path className="road-base"/><path className="road-dash"/><path className="road-trail" ref={trailRef}/></svg>
+      <div className="journey-car" ref={carRef} aria-hidden="true"><svg viewBox="-12 0 160 82"><g className="exhaust"><circle cx="4" cy="51" r="4"/><circle cx="-2" cy="44" r="3"/></g><path d="M8 49q1-10 13-12l20-3q7-19 23-20h30q14 2 21 19l12 4q9 2 9 12v8q0 4-5 4H13q-5 0-5-5z" fill="#fdfbf7" stroke="#a47e3b" strokeWidth="2"/><path d="m48 33 7-13q3-4 11-4h10v17zm32-17h13q10 2 15 17H80z" fill="#e8e5dc" stroke="#d6c7a9" strokeWidth="1.5"/><path d="M78 17v17" stroke="#c5a059" strokeWidth="2"/><path d="M15 49h118M44 15q28-13 54 1" fill="none" stroke="#c5a059" strokeWidth="3" strokeDasharray="2 5" strokeLinecap="round"/><path d="M77 54c-7-5-6-10-3-10 2 0 3 2 3 3 0-1 1-3 3-3 4 0 4 5-3 10" fill="#a47e3b"/><rect x="5" y="52" width="9" height="5" rx="2" fill="#c5a059"/><rect x="132" y="52" width="9" height="5" rx="2" fill="#c5a059"/><g className="car-wheel"><circle cx="36" cy="61" r="11" fill="#382f2a"/><circle cx="36" cy="61" r="6" fill="#efe7da"/><path d="M36 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g><g className="car-wheel"><circle cx="112" cy="61" r="11" fill="#382f2a"/><circle cx="112" cy="61" r="6" fill="#efe7da"/><path d="M112 56v10m-5-5h10" stroke="#a47e3b" strokeWidth="1.5"/></g></svg></div>
+      {stops.map((stop, index) => <div className={`journey-leg journey-leg-${index + 1}`} key={stop.eyebrow}>
+        <div className={`journey-pin ${index === 2 ? 'journey-pin-final' : ''}`} ref={(node) => { pinRefs.current[index] = node; }} aria-hidden="true">{index === 2 ? '♥' : `0${index + 1}`}</div>
+        <article className="journey-ticket"><span className="journey-eyebrow">{stop.eyebrow}</span><h3>{stop.title}</h3><p>{stop.date} <i>·</i> {stop.time}</p><div className="journey-address"><MapPin size={15}/>{stop.place}</div><a href={stop.map} target="_blank" rel="noreferrer">Open this stop in Maps <ArrowUpRight size={14}/></a></article>
+      </div>)}
+    </div>
+  </section>;
 }
 
 export default function App() {
@@ -125,6 +253,8 @@ export default function App() {
       <section className="invitation section-pad" id="invitation"><Reveal><span className="eyebrow">A promise blessed by God</span><p className="verse">“{w.verse}”</p><p className="verse-ref">{w.verseRef}</p><div className="ornament"><span/><Heart size={16} fill="currentColor"/><span/></div><h2>Together with their families</h2><p className="invitation-copy">{w.groomParents},<br/><span>{w.groomAddress}</span></p><p className="invitation-and">and</p><p className="invitation-copy">{w.brideParents},<br/><span>{w.brideAddress}</span></p><p className="cordially">cordially invite you to the wedding of</p><p className="names-line">{w.groomFull} <i>&</i> {w.brideFull}</p><p className="family-note">son of {w.groomParents}<br/>and daughter of {w.brideParents}</p><p className="secondary-invite">You are also warmly invited to the betrothal of {w.groom} &amp; {w.bride} on 26 December.</p></Reveal></section>
 
       <section className="wedding-section section-pad"><Reveal className="section-heading"><span className="eyebrow">Our wedding day · 29 December 2026</span><h2>A day for <em>forever</em></h2><p>Join us as {w.groomFull} and {w.brideFull} begin their life together in the grace of God.</p></Reveal><div className="wedding-grid"><Reveal><EventCard title="The Wedding" date={w.wedding.date} time={w.wedding.time} venue={w.wedding.venue} place={w.wedding.place} map={w.wedding.map} kind="Holy Matrimony"/></Reveal><Reveal><EventCard title="Reception to Follow" date={w.wedding.date} time="After the ceremony" venue={w.reception.venue} place={w.reception.place} map={w.reception.map} kind="Celebration"/></Reveal></div></section>
+
+      <JourneyRoute />
 
       <section className="count-section"><img className="count-background" src={w.photos[0]} alt="" aria-hidden="true" loading="lazy"/><div className="count-content"><span className="eyebrow">The days are drawing near</span><h2>Until we celebrate <em>together</em></h2><Countdown/><p className="count-caption">29 December 2026 <span>·</span> 3:00 in the afternoon</p></div></section>
 
