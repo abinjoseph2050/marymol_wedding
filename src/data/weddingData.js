@@ -10,7 +10,7 @@ export const wedding = {
   groomFull: 'Lins Thomas',
   betrothalDate: '2026-12-26T11:30:00+05:30',
   weddingDate: '2026-12-29T15:00:00+05:30',
-  photos: [photo(1), photo(2), photo(3), photo(4), photo(5), photo(6)],
+  photos: [photo(1), photo(2), photo(3), photo(4), photo(5), photo(6), photo(7), photo(8), photo(9), photo(10), photo(11)],
   betrothal: {
     date: '26 December 2026',
     time: 'Saturday · 11:30 AM',
