@@ -312,3 +312,9 @@ html{scroll-padding-top:78px}
 .event-card-ticket .event-place span{font-size:10px;line-height:1.5}
 .event-card-ticket .event-when{margin-bottom:0}
 @media(max-width:600px){.event-card-ticket{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:15px 13px}.event-card-ticket .event-card-primary{padding-right:11px}.event-card-ticket .event-card-heading h3{font-size:clamp(17px,5.1vw,23px);white-space:normal;line-height:1}.event-card-ticket .event-place{min-height:76px;padding:7px 0 7px 11px}.event-card-ticket .event-place b{font-size:10px}.event-card-ticket .event-place span{font-size:8px}.event-card-ticket .event-when{font-size:8px}}
+.photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:dense;grid-auto-rows:clamp(170px,16vw,220px)}
+.photo-grid>.photo-tile{display:block;min-height:0}
+.photo-1{grid-column:span 2;grid-row:span 2}
+.photo-2{grid-column:span 1;grid-row:span 2}
+@media(max-width:800px){.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(145px,24vw,190px);gap:10px}.photo-1{grid-column:span 2;grid-row:span 2}.photo-2{grid-column:span 1;grid-row:span 2}}
+@media(max-width:560px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(130px,38vw,170px);gap:9px}.photo-grid>.photo-tile{display:block}.photo-1{grid-column:span 2;grid-row:span 1}.photo-2{grid-column:span 1;grid-row:span 1}}
