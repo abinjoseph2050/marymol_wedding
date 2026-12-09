@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CalendarDays, Heart, MapPin, Volume2, X } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import confetti from 'canvas-confetti';
 import { wedding as w } from './data/weddingData.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function Reveal({ children, className = '' }) { return <div className={`reveal ${className}`}>{children}</div>; }
 
@@ -241,6 +245,22 @@ export default function App() {
     document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!entered || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const context = gsap.context(() => {
+      const heroTitle = document.querySelector('.hero h1');
+      if (heroTitle) gsap.fromTo(heroTitle, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 1, delay: .08, ease: 'power2.out', clearProps: 'transform,opacity,visibility' });
+
+      const headings = document.querySelectorAll('.section-heading h2, .invitation h2, .invitation .verse, .names-line, .count-content h2, .event-copy h2, .closing h2, .journey-event h3');
+      headings.forEach((heading) => gsap.fromTo(heading,
+        { autoAlpha: 0, y: 16, filter: 'blur(1.5px)' },
+        { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: .82, ease: 'power2.out', clearProps: 'transform,opacity,visibility,filter', scrollTrigger: { trigger: heading, start: 'top 88%', once: true } },
+      ));
+    });
+    ScrollTrigger.refresh();
+    return () => context.revert();
+  }, [entered]);
 
   useEffect(() => {
     const handleKey = (event) => {
