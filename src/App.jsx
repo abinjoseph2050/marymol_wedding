@@ -48,7 +48,7 @@ function HymnToggle() {
   };
 
   return <button className={`hymn-toggle ${playing ? 'is-playing' : ''}`} onClick={toggle} aria-label={playing ? 'Pause wedding hymn' : 'Play wedding hymn'} aria-pressed={playing}>
-    {playing ? <Volume2 size={16}/> : <Bell size={16}/>}<span>{playing ? 'Pause Hymn' : 'Play Hymn'}</span>
+    {playing ? <Volume2 size={16}/> : <Bell className="hymn-bell" size={16}/>}<span>{playing ? 'Pause Hymn' : 'Play Hymn'}</span>
   </button>;
 }
 

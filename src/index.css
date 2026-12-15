@@ -128,8 +128,11 @@ h2 em{color:#A47E3B}
 .hymn-toggle{min-height:38px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #D8C8A9;border-radius:999px;background:#FDFBF7;color:#836329;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}
 .hymn-toggle span{font-size:8px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
 .hymn-toggle:hover,.hymn-toggle.is-playing{background:#FBF5E8;border-color:#C5A059;box-shadow:0 4px 13px #71552317}
+.hymn-toggle:not(.is-playing) .hymn-bell{transform-origin:50% 12%;animation:hymn-bell-ring 3.6s ease-in-out infinite}
 .hymn-toggle.is-playing svg{animation:hymn-pulse 1.6s ease-in-out infinite}
+@keyframes hymn-bell-ring{0%,88%,100%{transform:rotate(0)}90%{transform:rotate(12deg)}92%{transform:rotate(-10deg)}94%{transform:rotate(7deg)}96%{transform:rotate(-5deg)}98%{transform:rotate(2deg)}}
 @keyframes hymn-pulse{50%{transform:scale(1.1);opacity:.65}}
+@media(prefers-reduced-motion:reduce){.hymn-toggle .hymn-bell,.hymn-toggle.is-playing svg{animation:none}}
 html{scroll-padding-top:78px}
 .journey-section{scroll-margin-top:68px}
 .journey-ticket{position:relative;padding:0;border:1px solid #E5D7BF;border-radius:9px;background:#FDFBF7;box-shadow:0 14px 36px #59462912;overflow:hidden;backdrop-filter:none}
